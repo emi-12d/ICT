@@ -48,7 +48,7 @@ else:
 
 st.markdown("___")
 
-# 対応する動画の拡張子を指定（.mp4, .mov, .avi など）
+# 対応する動画の拡張子を指定
 valid_extensions = (".mp4", ".mov", ".avi", ".mkv")
 video_files = [f for f in os.listdir(category_path) if f.lower().endswith(valid_extensions)]
 video_files.sort()
@@ -70,7 +70,7 @@ else:
                 display_name = display_name.split("_", 1)[-1] if "_" in display_name else display_name
                 st.subheader(display_name)
                 
-                # 実際の動画ファイルをプレイヤーで表示
+                # 動画ファイルを表示
                 st.video(full_video_path)
                 
                 # 必要に応じてダウンロードボタン等も追加できます
