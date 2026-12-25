@@ -6,6 +6,7 @@ from sklearn.linear_model import LinearRegression
 import math
 import statsmodels.api as sm
 from chardet import detect
+from pathlib import Path
 
 
 
@@ -206,7 +207,12 @@ elif tub_dict[selected_cbox] == 1 :
     """
     uploaded_files = st.file_uploader("CSVファイルをアップロードしてください．")    
     if not uploaded_files:
-        st.error('データがアップロードされていません', icon="⚠️")
+        st.error('ファイルをアップロードしてください')
+        st.stop()
+    # 拡張子のチェック
+    ext = Path(uploaded_files.name).suffix.lower()
+    if ext != ".csv":
+        st.error("csv形式(.csv)のファイルをアップロードしてください", icon="⚠️")
         st.stop()
     else:        
         binary_data = uploaded_files.read()
