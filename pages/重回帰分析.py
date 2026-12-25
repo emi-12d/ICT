@@ -209,19 +209,37 @@ elif tub_dict[selected_cbox] == 1 :
     if not uploaded_files:
         st.error('ファイルをアップロードしてください')
         st.stop()
-    # 拡張子のチェック
+    
     ext = Path(uploaded_files.name).suffix.lower()
+
+    # 拡張子のチェック
     if ext != ".csv":
-        st.error("csv形式(.csv)のファイルをアップロードしてください", icon="⚠️")
+        st.error("csv形式(.csv)のファイルをアップロードしてください。", icon="⚠️")
         st.stop()
-    else:        
-        binary_data = uploaded_files.read()
-        encode_data = detect(binary_data)  # エンコーディングを検出
-        uploaded_files.seek(0) # ポインタを初期位置に戻し再度読み取り可能にする
-
+    binary_data = uploaded_files.getvalue()
+    encode_data = detect(binary_data)  # エンコーディングを検出
+    encoding = encode_data.get("encoding") or "utf-8" 
+    try:        
+        read_data_df = pd.read_csv(uploaded_files, encoding=encoding)
         st.write(f"検出されたエンコーディング: {encode_data['encoding']}") # 確認用
-
-        read_data_df = pd.read_csv(uploaded_files, encoding=encode_data['encoding'])
+    except pd.errors.EmptyDataError: # 空ファイルエラー
+        st.error("""ファイルが空か、読み取れる列がありません。  
+        １行目に要素名、２行目以降に数値を入力してください。""", icon="⚠️")
+        st.stop()
+    except (UnicodeDecodeError, pd.errors.ParserError) as e:
+        st.error(
+            f"CSVを読み込めませんでした。文字コードや区切り形式を確認してください。（詳細: {e}）",
+            icon="⚠️",
+        )
+        st.stop()
+    # 行列数（1行目は要素名、データは2列分）のチェック
+    rows, cols = read_data_df.shape
+    if rows == 0:
+        st.error("データ行がありません。１行目に要素名、２行目以降に数値を入力してください。", icon="⚠️")
+        st.stop()
+    if cols < 2:
+        st.error("列数が不足しています。目的変数と説明変数用に２列以上用意してください。", icon="⚠️")
+        st.stop()    
 
 
 
